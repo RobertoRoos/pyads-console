@@ -4,7 +4,7 @@ from collections.abc import Generator
 from pathlib import Path
 
 import pyads
-from pyads import Connection
+from pyads import Connection, ADSError
 from pyqtconsole.console import PythonConsole
 from PySide6.QtCore import Qt, Slot
 from PySide6.QtGui import QIntValidator
@@ -158,7 +158,10 @@ class ConsoleWindow(QMainWindow):
                 self.plc = Connection(net_id, port, host)
                 assert self.plc is not None
                 self.plc.open()
-            except ValueError as err:
+                _ = self.plc.read_device_info()  # Actually read something
+                # When we don't do anything the connection could be invalid and nobody would
+                # know
+            except (ValueError, ADSError) as err:
                 QMessageBox.critical(self, "Error", str(err), QMessageBox.Cancel)
 
             if self.plc and self.plc.is_open:
