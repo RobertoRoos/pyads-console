@@ -4,7 +4,7 @@ from collections.abc import Generator
 from pathlib import Path
 
 import pyads
-from pyads import Connection, ADSError
+from pyads import ADSError
 from pyqtconsole.console import PythonConsole
 from PySide6.QtCore import Qt, Slot
 from PySide6.QtGui import QIntValidator
@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .ads_extension import NestedSymbol, NestedConnection
+from .ads_extension import NestedConnection, NestedSymbol
 
 _ = NestedSymbol  # Ensure the injection is performed
 

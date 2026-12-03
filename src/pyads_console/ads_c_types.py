@@ -3,8 +3,9 @@ Extra classes to help us interface with raw ADS values.
 """
 
 import ctypes
+import functools
 from abc import ABC
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from typing import ClassVar, Self
 
 
@@ -206,3 +207,8 @@ class DatatypeEntry(EntryBase):
                 complete=False,
             )
         )
+
+
+def buffer_creator(size: int) -> Callable[[], type]:
+    """Return a callable thing that will return in a ctypes-buffer."""
+    return functools.partial(ctypes.create_string_buffer, size)
