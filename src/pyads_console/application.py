@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .ads_extension import NestedSymbol
+from .ads_extension import NestedSymbol, NestedConnection
 
 _ = NestedSymbol  # Ensure the injection is performed
 
@@ -36,7 +36,7 @@ class ConsoleWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
 
-        self.plc: Connection | None = None
+        self.plc: NestedConnection | None = None
 
         self.setWindowTitle("pyads Console")
 
@@ -80,6 +80,7 @@ class ConsoleWindow(QMainWindow):
         self.console.eval_in_thread()
 
         self.console.interpreter.locals["pyads"] = pyads
+        self.console.interpreter.locals["ls"] = self.func_ls
         self.console.interpreter.locals["clear"] = self.console.clear
 
         self.on_connect_changed(False)  # Initialize states by triggering the event
@@ -93,6 +94,12 @@ class ConsoleWindow(QMainWindow):
         self.console.exit()
         if self.plc:
             self.plc.close()
+
+    def func_ls(self) -> list[str]:
+        """Callback for the `ls()` shorthand in the console."""
+        if self.plc is None:
+            return []
+        return [str(s.name) for s in self.plc.get_all_symbols()]
 
     @property
     def inputs(self) -> Generator[QLineEdit, None, None]:
@@ -155,7 +162,7 @@ class ConsoleWindow(QMainWindow):
 
                 port = int(self.input_ams_port.text() or self.DEFAULT_PORT)
 
-                self.plc = Connection(net_id, port, host)
+                self.plc = NestedConnection(net_id, port, host)
                 assert self.plc is not None
                 self.plc.open()
                 _ = self.plc.read_device_info()  # Actually read something
