@@ -9,13 +9,15 @@ This is made with [`pyads`](https://github.com/stlehmann/pyads), [`PySide6`](htt
 ## Features
 
 - Use the `plc` variable for the local ADS connection.
-- Returned symbols are patched with respect to the `pyads` default: there is a `__getattr__` implementation to automatically retrieve child symbols.  
+- Magic-getters are injected in the connection and symbol objects to directly navigate down into (nested) symbols.  
   E.g.:  
   ```python
-  var = plc.get_symbol("GVL_Main.fbBlock")
-  sub_var = va.fOutput  # The PLC field `fOutput` must exist
+  block = plc.GVL_MAIN.fbBlock
+  var = block.fOutput
   sub_var.read()  # Ends up reading "GVL_Main.fbBlock.fOutput"
-  ``` 
+  ```
+- Tab-completion is enabled, focused on these child symbols.
+  Try `plc.[TAB]`, `plc.fbBlock.[TAB]`, etc. for the results.
 
 ## How to use
 
