@@ -7,13 +7,13 @@ is no easy way to do that. So instead, we patch the existing class manually.
 
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
-from typing import Any
+from typing import Any, Self
 
 from pyads import AdsSymbol, Connection
 from pyads.constants import ADSIGRP_SYM_DT_UPLOAD, ADSIGRP_SYM_UPLOADINFO2
 
 from pyads_console.ads_c_types import CUploadInfo2, DatatypeEntry, buffer_creator
-
+from pyads_console.ads_settings import AdsSettings
 
 ads_symbol_dir = AdsSymbol.__dir__  # Back-up the original method
 
@@ -108,6 +108,14 @@ class NestedConnection(Connection, HasChildren):
 
         self._data_types: dict[str, DatatypeEntry] | None = None
         self._symbols: dict[str, NestedSymbol] | None = None
+
+    @classmethod
+    def from_settings(cls, settings: AdsSettings) -> Self:
+        return cls(
+            ams_net_id=settings.ams_id_or_default,
+            ams_net_port=settings.port_or_default,
+            ip_address=settings.host_or_default,
+        )
 
     @property
     def symbols(self) -> dict[str, NestedSymbol]:
